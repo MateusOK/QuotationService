@@ -1,0 +1,18 @@
+services:
+  mongodb:
+    image: mongo
+    container_name: quotation-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+  
+  rabbitmq:
+    image: rabbitmq:management-alpine
+    container_name: quotation-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+volumes:
+  mongo_data:
