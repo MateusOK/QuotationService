@@ -1,0 +1,45 @@
+# Default ignored files
+/shelf/
+/workspace.xml
+*.csproj.user
+*.vbproj.user
+*.db
+*.sqlite3
+appsettings.Development.json
+# Rider ignored files
+/.idea.QuotationSolution.iml
+/contentModel.xml
+/projectSettingsUpdater.xml
+/modules.xml
+# Ignored default folder with query files
+/queries/
+# Datasource local storage ignored files
+/dataSources/
+/dataSources.local.xml
+# Editor-based HTTP Client requests
+/httpRequests/
+
+# Build results
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# VS Code
+.vscode/
+
+# Rider
+.idea/
+
+# NuGet
+packages/
+*.nupkg
+.nuget/
+
+# OS generated files
+Thumbs.db
+.DS_Store
