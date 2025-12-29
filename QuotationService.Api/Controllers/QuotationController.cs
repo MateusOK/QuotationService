@@ -14,16 +14,18 @@ public class QuotationController : ControllerBase
     private readonly DeleteQuotationUseCase _deleteQuotationUseCase;
     private readonly GetQuotationUseCase _getQuotationUseCase;
     private readonly GetAllQuotationUseCase _allQuotationUseCase;
+    private readonly ApproveQuotationUseCase _approveQuotationUseCase;
 
-    public QuotationController(CreateQuotationUseCase createQuotationUseCase,
-        UpdateQuotationUseCase updateQuotationUseCase,
-        DeleteQuotationUseCase deleteQuotationUseCase, GetQuotationUseCase getQuotationUseCase, GetAllQuotationUseCase allQuotationUseCase)
+    public QuotationController(CreateQuotationUseCase createQuotationUseCase, UpdateQuotationUseCase updateQuotationUseCase,
+        DeleteQuotationUseCase deleteQuotationUseCase, GetQuotationUseCase getQuotationUseCase,
+        GetAllQuotationUseCase allQuotationUseCase, ApproveQuotationUseCase approveQuotationUseCase)
     {
         _createQuotationUseCase = createQuotationUseCase;
         _updateQuotationUseCase = updateQuotationUseCase;
         _deleteQuotationUseCase = deleteQuotationUseCase;
         _getQuotationUseCase = getQuotationUseCase;
         _allQuotationUseCase = allQuotationUseCase;
+        _approveQuotationUseCase = approveQuotationUseCase;
     }
 
     [HttpGet("{id}")]
@@ -52,6 +54,13 @@ public class QuotationController : ControllerBase
     {
         var response = await _updateQuotationUseCase.ExecuteAsync(id, request);
         return Ok(response);
+    }
+
+    [HttpPut("{id}/approve")]
+    public async Task<IActionResult> ApproveQuotation(string id)
+    {
+        await _approveQuotationUseCase.ExecuteAsync(id);
+        return NoContent();
     }
 
     [HttpDelete("{id}")]

@@ -35,4 +35,13 @@ public class Quotation
     {
         TotalPrice = UnitPrice * Quantity;
     }
+    
+    public void Approve()
+    {
+        if (Status != QuotationStatus.Pending)
+        {
+            throw new InvalidOperationException("Only pending quotations can be approved.");
+        }
+        Status = QuotationStatus.Approved;
+    }
 }

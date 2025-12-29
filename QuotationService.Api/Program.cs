@@ -1,24 +1,22 @@
 using QuotationService.Api.Utils;
-using QuotationService.Application.UseCase;
-using QuotationService.Domain.Repositories;
-using QuotationService.Infrastructure.Data;
-using QuotationService.Infrastructure.Repositories;
+using QuotationService.Infrastructure.DependencyInjection;
+using RabbitMQ.Client;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSingleton<IConnection>(sp =>
+{
+    var factory = new ConnectionFactory() { HostName = "localhost" };
+    return factory.CreateConnectionAsync().GetAwaiter().GetResult();
+});
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.Configure<MongoDbSettings>(builder.Configuration.GetSection("MongoDbSettings"));
-builder.Services.AddSingleton<MongoDbContext>();
-
-builder.Services.AddScoped<IQuotationRepository, QuotationRepository>();
-builder.Services.AddScoped<CreateQuotationUseCase>();
-builder.Services.AddScoped<UpdateQuotationUseCase>();
-builder.Services.AddScoped<GetQuotationUseCase>();
-builder.Services.AddScoped<DeleteQuotationUseCase>();
-builder.Services.AddScoped<GetAllQuotationUseCase>();
+builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddRepositories();
+builder.Services.AddUseCases();
 
 builder.Services.AddEndpointsApiExplorer();
 
