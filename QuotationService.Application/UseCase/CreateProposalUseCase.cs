@@ -1,4 +1,5 @@
-using QuotationService.Application.Dto.Response;
+using AutoMapper;
+using Microsoft.Extensions.Logging;
 using QuotationService.Application.Exceptions;
 using QuotationService.Domain.Entities;
 using QuotationService.Domain.Repositories;
@@ -9,27 +10,36 @@ public class CreateProposalUseCase
 {
     private readonly IProposalRepository _proposalRepository;
     private readonly IQuotationRepository _quotationRepository;
+    private readonly IMapper _mapper;
+    private  readonly ILogger<CreateProposalUseCase> _logger;
 
-    public CreateProposalUseCase(IProposalRepository proposalRepository, IQuotationRepository quotationRepository)
+    public CreateProposalUseCase(IProposalRepository proposalRepository, IQuotationRepository quotationRepository, IMapper mapper,  ILogger<CreateProposalUseCase> logger)
     {
         _proposalRepository = proposalRepository;
         _quotationRepository = quotationRepository;
+        _mapper = mapper;
+        _logger = logger;
     }
     
-    public async Task<ProposalResponse> ExecuteAsync(string quotationId)
+    public async Task ExecuteAsync(string quotationId)
     {
-        var quotation = await _quotationRepository.GetByIdAsync(quotationId);
-        if (quotation == null)
-            throw new QuotationNotFoundException(quotationId);
-
-        var proposal = new Proposal
+        _logger.LogInformation("Creating proposal for quotation: {quotationId}", quotationId);
+        try
         {
-            QuotationId = quotation.Id!,
-            TotalPrice = quotation.TotalPrice,
-            CreatedAt = DateTime.UtcNow
-        };
+            var quotation = await _quotationRepository.GetByIdAsync(quotationId);
+            if (quotation == null)
+                throw new QuotationNotFoundException(quotationId);
+
+            var proposal = _mapper.Map<Proposal>(quotation);
+            proposal.CreatedAt = DateTime.Now;
         
-        var response =  await _proposalRepository.CreateProposalAsync(proposal);
-        return new ProposalResponse(response);
+            await _proposalRepository.CreateProposalAsync(proposal);
+            _logger.LogInformation("Proposal created for quotation: {quotationId}", quotationId);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "An exception occurred: {Message}", e.Message);
+            throw;
+        }
     }
 }

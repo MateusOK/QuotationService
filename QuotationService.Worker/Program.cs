@@ -1,19 +1,38 @@
+using QuotationService.Application.Interfaces;
+using QuotationService.Application.Mappings;
 using QuotationService.Infrastructure.DependencyInjection;
+using QuotationService.Infrastructure.Messaging;
 using QuotationService.Worker.Consumers;
-using RabbitMQ.Client;
+using Serilog;
 
-var builder = Host.CreateApplicationBuilder(args);
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .WriteTo.Console()
+    .CreateLogger();
 
-builder.Services.AddSingleton<IConnection>(sṕ =>
+try
 {
-    var factory = new ConnectionFactory() { HostName = "localhost" };
-    return factory.CreateConnectionAsync().GetAwaiter().GetResult();
-});
+    var builder = Host.CreateApplicationBuilder(args);
 
-builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddRepositories();
-builder.Services.AddUseCases();
+    builder.Services.AddSerilog();
 
-builder.Services.AddHostedService<QuotationApprovedConsumer>();
-var host = builder.Build();
-host.Run();
+    builder.Services.AddSingleton<IRabbitConnection, RabbitConnection>();
+
+    builder.Services.AddAutoMapper(cfg => cfg.AddProfile<MappingProfile>());
+    builder.Services.AddInfrastructure(builder.Configuration);
+    builder.Services.AddRepositories();
+    builder.Services.AddUseCases();
+
+    builder.Services.AddHostedService<QuotationApprovedConsumer>();
+
+    var host = builder.Build();
+    host.Run();
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "Worker terminated unexpectedly");
+}
+finally
+{
+    Log.CloseAndFlush();
+}

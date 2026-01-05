@@ -1,4 +1,7 @@
-﻿using QuotationService.Application.Dto.Request;
+﻿using AutoMapper;
+using FluentValidation;
+using Microsoft.Extensions.Logging;
+using QuotationService.Application.Dto.Request;
 using QuotationService.Application.Dto.Response;
 using QuotationService.Domain.Entities;
 using QuotationService.Domain.Enums;
@@ -10,30 +13,41 @@ public class CreateQuotationUseCase
 {
     
     private readonly IQuotationRepository _quotationRepository;
+    private readonly IValidator<CreateQuotationRequest> _validator;
+    private readonly IMapper _mapper;
+    private  readonly ILogger<CreateQuotationUseCase> _logger;
 
-    public CreateQuotationUseCase(IQuotationRepository quotationRepository)
+    public CreateQuotationUseCase(IQuotationRepository quotationRepository, IMapper mapper,
+        IValidator<CreateQuotationRequest> validator,  ILogger<CreateQuotationUseCase> logger)
     {
         _quotationRepository = quotationRepository;
+        _mapper = mapper;
+        _validator = validator;
+        _logger = logger;
     }
 
     public async Task<QuotationResponse> ExecuteAsync(CreateQuotationRequest request)
     {
-        var quotation = new Quotation
+        _logger.LogInformation("Creating quotation: {request}", request);
+        try
         {
-            CustomerName = request.CustomerName,
-            Quantity = request.Quantity,
-            UnitPrice = request.UnitPrice,
-            CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
-            Status = QuotationStatus.Pending
-        };
+            var validationResult = await _validator.ValidateAsync(request);
+            if (!validationResult.IsValid) throw  new ValidationException(validationResult.Errors);
         
-        quotation.CalculateTotalPrice();
-
-        var response = await _quotationRepository.CreateQuotationAsync(quotation);
+            var quotation = _mapper.Map<Quotation>(request);
         
-        return new QuotationResponse(response) ;
+            quotation.CreatedAt = DateTime.UtcNow;
+            quotation.UpdatedAt = DateTime.UtcNow;
+            quotation.CalculateTotalPrice();
 
+            await _quotationRepository.CreateQuotationAsync(quotation);
+            _logger.LogInformation("Quotation created");
+            return _mapper.Map<QuotationResponse>(quotation);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Error creating quotation: {request}", request);
+            throw;
+        }
     }
-    
 }

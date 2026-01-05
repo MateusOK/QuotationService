@@ -4,6 +4,7 @@ using QuotationService.Application.Interfaces;
 using QuotationService.Application.UseCase;
 using QuotationService.Domain.Repositories;
 using QuotationService.Infrastructure.Data;
+using QuotationService.Infrastructure.Messaging;
 using QuotationService.Infrastructure.Repositories;
 
 namespace QuotationService.Infrastructure.DependencyInjection;

@@ -1,10 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using QuotationService.Application.Dto.Request;
 using QuotationService.Application.Dto.Response;
 using QuotationService.Application.UseCase;
 
 namespace QuotationService.Api.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class QuotationController : ControllerBase
@@ -60,7 +63,7 @@ public class QuotationController : ControllerBase
     public async Task<IActionResult> ApproveQuotation(string id)
     {
         await _approveQuotationUseCase.ExecuteAsync(id);
-        return NoContent();
+        return Ok();
     }
 
     [HttpDelete("{id}")]

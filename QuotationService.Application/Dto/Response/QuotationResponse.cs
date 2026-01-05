@@ -1,5 +1,4 @@
-﻿using QuotationService.Domain.Entities;
-using QuotationService.Domain.Enums;
+﻿using QuotationService.Domain.Enums;
 
 namespace QuotationService.Application.Dto.Response;
 
@@ -11,20 +10,5 @@ public record QuotationResponse(
     decimal TotalPrice,
     DateTime CreatedAt,
     DateTime UpdatedAt,
-    QuotationStatus quotationStatus
-)
-{
-    public QuotationResponse(Quotation quotation)
-        : this(
-            quotation.Id,
-            quotation.CustomerName,
-            quotation.Quantity,
-            quotation.UnitPrice,
-            quotation.TotalPrice,
-            quotation.CreatedAt,
-            quotation.UpdatedAt,
-            quotation.Status
-        )
-    {
-    }
-}
+    QuotationStatus Status
+);

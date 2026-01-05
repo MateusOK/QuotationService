@@ -3,43 +3,31 @@ using System.Text.Json;
 using QuotationService.Application.Interfaces;
 using RabbitMQ.Client;
 
-namespace QuotationService.Infrastructure;
+namespace QuotationService.Infrastructure.Messaging;
 
-public class RabbitMqEventPublisher : IEventPublisher, IAsyncDisposable
+public class RabbitMqEventPublisher : IEventPublisher
 {
-    private readonly IConnection _connection;
-    private IChannel? _channel;
+    private readonly IRabbitConnection _connection;
     private const string ExchangeName = "quotation.events";
     
-    public RabbitMqEventPublisher(IConnection connection)
+    public RabbitMqEventPublisher(IRabbitConnection connection)
     {
         _connection = connection;
     }
-    
-    private async Task EnsureChannelAsync()
-    {
-        if (_channel == null)
-        {
-            _channel = await _connection.CreateChannelAsync();
-            await _channel.ExchangeDeclareAsync(exchange: ExchangeName, type: ExchangeType.Direct, durable: true);
-        }
-    }
-
     public async Task PublishAsync<T>(T @event)
     {
-        await EnsureChannelAsync();
-
+        await using var channel = await _connection.CreateChannelAsync();
+        
+        await channel.ExchangeDeclareAsync(exchange: ExchangeName, type: ExchangeType.Direct, durable: true);
+        
         var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(@event));
         
-        await _channel!.BasicPublishAsync(
+        await channel.BasicPublishAsync(
             exchange: ExchangeName,
             routingKey: "quotation.approved",
+            mandatory: false,
+            basicProperties: new BasicProperties(),
             body: body
         );
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        if (_channel != null) await _channel.CloseAsync();
     }
 }
