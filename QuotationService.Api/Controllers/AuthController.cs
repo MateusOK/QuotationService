@@ -19,7 +19,7 @@ public class AuthController : ControllerBase
         _configuration = configuration;
     }
 
-    [HttpPost]
+    [HttpPost("login")]
     public IActionResult Login([FromBody] LoginRequest loginRequest)
     {
         if (loginRequest is { Email: "admin@admin.com", Password: "admin" })
